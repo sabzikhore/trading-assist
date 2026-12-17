@@ -1,0 +1,43 @@
+{
+  "description": "Static schedule of high-impact macro events (FOMC meetings, CPI releases, NFP jobs reports)",
+  "events": [
+    {"date": "2024-01-31", "event": "FOMC Interest Rate Decision", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2024-02-13", "event": "US CPI Inflation Release", "type": "CPI", "impact": "HIGH"},
+    {"date": "2024-03-20", "event": "FOMC Rate Decision & Projections", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2024-05-01", "event": "FOMC Interest Rate Decision", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2024-06-12", "event": "FOMC Rate Decision & Projections", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2024-07-31", "event": "FOMC Interest Rate Decision", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2024-09-18", "event": "FOMC Rate Decision & Projections", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2024-11-07", "event": "FOMC Interest Rate Decision", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2024-12-18", "event": "FOMC Rate Decision & Projections", "type": "FOMC", "impact": "HIGH"},
+
+    {"date": "2025-01-29", "event": "FOMC Interest Rate Decision", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2025-03-19", "event": "FOMC Rate Decision & Projections", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2025-05-07", "event": "FOMC Interest Rate Decision", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2025-06-18", "event": "FOMC Rate Decision & Projections", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2025-07-30", "event": "FOMC Interest Rate Decision", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2025-09-17", "event": "FOMC Rate Decision & Projections", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2025-10-29", "event": "FOMC Interest Rate Decision", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2025-12-10", "event": "FOMC Rate Decision & Projections", "type": "FOMC", "impact": "HIGH"},
+
+    {"date": "2026-01-28", "event": "FOMC Interest Rate Decision", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2026-02-12", "event": "US CPI Inflation Release", "type": "CPI", "impact": "HIGH"},
+    {"date": "2026-03-18", "event": "FOMC Rate Decision & Projections", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2026-04-10", "event": "US CPI Inflation Release", "type": "CPI", "impact": "HIGH"},
+    {"date": "2026-05-06", "event": "FOMC Interest Rate Decision", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2026-06-17", "event": "FOMC Rate Decision & Projections", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2026-07-29", "event": "FOMC Interest Rate Decision", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2026-09-16", "event": "FOMC Rate Decision & Projections", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2026-09-24", "event": "US Q2 GDP Final Release", "type": "MACRO", "impact": "MEDIUM"},
+    {"date": "2026-10-02", "event": "US Non-Farm Payrolls (NFP)", "type": "NFP", "impact": "HIGH"},
+    {"date": "2026-10-14", "event": "US CPI Inflation Release", "type": "CPI", "impact": "HIGH"},
+    {"date": "2026-11-05", "event": "FOMC Interest Rate Decision", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2026-11-13", "event": "US CPI Inflation Release", "type": "CPI", "impact": "HIGH"},
+    {"date": "2026-12-16", "event": "FOMC Rate Decision & Projections", "type": "FOMC", "impact": "HIGH"},
+
+    {"date": "2027-01-27", "event": "FOMC Interest Rate Decision", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2027-03-17", "event": "FOMC Rate Decision & Projections", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2027-05-05", "event": "FOMC Interest Rate Decision", "type": "FOMC", "impact": "HIGH"},
+    {"date": "2027-06-16", "event": "FOMC Rate Decision & Projections", "type": "FOMC", "impact": "HIGH"}
+  ]
+}

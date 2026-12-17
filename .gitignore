@@ -1,0 +1,22 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local Environment & Secrets
+.env
+*.local
+
+# Data Caches & Local Logs
+data/cache/
+dashboard/data/*.db
+*.log
+
+# Generated Reports (optional to ignore or keep historical archive)
+# reports/
+
+# Virtual Environments
+venv/
+.venv/
+env/

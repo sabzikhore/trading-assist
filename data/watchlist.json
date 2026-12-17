@@ -1,0 +1,46 @@
+{
+  "description": "Watchlist for 5-10 day swing trading (Equities, Forex Majors, Gold, Oil)",
+  "updated_at": "2026-09-29",
+  "categories": {
+    "forex_majors": [
+      "EURUSD=X",
+      "GBPUSD=X",
+      "USDJPY=X",
+      "AUDUSD=X",
+      "USDCAD=X",
+      "USDCHF=X",
+      "NZDUSD=X"
+    ],
+    "commodities": [
+      "GC=F",
+      "CL=F",
+      "BZ=F"
+    ],
+    "equities_and_indices": [
+      "SPY",
+      "QQQ",
+      "AAPL",
+      "MSFT",
+      "NVDA",
+      "AMZN"
+    ]
+  },
+  "symbols": [
+    "EURUSD=X",
+    "GBPUSD=X",
+    "USDJPY=X",
+    "AUDUSD=X",
+    "USDCAD=X",
+    "USDCHF=X",
+    "NZDUSD=X",
+    "GC=F",
+    "CL=F",
+    "BZ=F",
+    "SPY",
+    "QQQ",
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "AMZN"
+  ]
+}

@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Assist | پلتفرم یکپارچه معاملات سوئینگ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --bg-card: #1f2937;
+            --bg-card-hover: #283548;
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-amber: #f59e0b;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #374151;
+            --shadow-glow: 0 0 25px rgba(59, 130, 246, 0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', system-ui, sans-serif; }
+        body { background-color: var(--bg-primary); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+        .mono { font-family: 'JetBrains Mono', monospace; direction: ltr; display: inline-block; }
+
+        header {
+            background: linear-gradient(180deg, #111827 0%, rgba(17, 24, 39, 0.9) 100%);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .logo-section { display: flex; align-items: center; gap: 0.75rem; }
+        .logo-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.25rem; color: white; box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+        }
+        .logo-title h1 {
+            font-size: 1.2rem; font-weight: 800;
+            background: linear-gradient(90deg, #60a5fa, #38bdf8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .logo-title p { font-size: 0.78rem; color: var(--text-muted); }
+
+        .nav-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .tab-btn {
+            background: var(--bg-card); color: var(--text-muted);
+            border: 1px solid var(--border-color); padding: 0.5rem 1rem;
+            border-radius: 8px; cursor: pointer; font-size: 0.88rem; font-weight: 600;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover { color: var(--text-main); border-color: var(--accent-blue); }
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--accent-blue), #2563eb);
+            color: white; border-color: transparent;
+        }
+
+        .status-badge {
+            display: flex; align-items: center; gap: 0.5rem;
+            background-color: rgba(16, 185, 129, 0.1); color: var(--accent-green);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            padding: 0.35rem 0.85rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 500;
+        }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-green); }
+
+        main { max-width: 1380px; width: 100%; margin: 1.5rem auto; padding: 0 1.5rem; flex: 1; }
+
+        .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .kpi-card {
+            background: var(--bg-secondary); border: 1px solid var(--border-color);
+            border-radius: 12px; padding: 1rem 1.25rem;
+        }
+        .kpi-label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.35rem; }
+        .kpi-value { font-size: 1.35rem; font-weight: 800; color: var(--text-main); }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+        .card {
+            background: var(--bg-secondary); border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-glow);
+        }
+        .card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;
+            padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color);
+        }
+        .card-title { font-size: 1.05rem; font-weight: 700; }
+
+        .grid-2 { display: grid; grid-template-columns: 360px 1fr; gap: 1.5rem; }
+        @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.85rem; }
+        .form-group { margin-bottom: 0.9rem; }
+        .form-group label { display: block; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.35rem; }
+        .form-control {
+            width: 100%; background: var(--bg-primary); color: var(--text-main);
+            border: 1px solid var(--border-color); border-radius: 8px;
+            padding: 0.6rem 0.85rem; font-size: 0.9rem;
+        }
+        .form-control:focus { outline: none; border-color: var(--accent-blue); }
+
+        .btn {
+            border: none; border-radius: 8px; padding: 0.6rem 1.2rem;
+            font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+        }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-primary { background: linear-gradient(135deg, var(--accent-blue), #2563eb); color: white; }
+        .btn-success { background: linear-gradient(135deg, var(--accent-green), #059669); color: white; }
+        .btn-warning { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+        .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); border: 1px solid rgba(239, 68, 68, 0.3); }
+        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+        .btn-details {
+            background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color);
+            border-radius: 8px; padding: 0.4rem 0.8rem; font-size: 0.82rem; cursor: pointer;
+        }
+        .btn-details:hover { border-color: var(--accent-cyan); }
+
+        .signals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .signal-card {
+            background: linear-gradient(145deg, rgba(16, 185, 129, 0.12), var(--bg-card));
+            border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 12px; padding: 1.1rem;
+        }
+        .signal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+        .signal-sym { font-size: 1.2rem; font-weight: 800; color: #34d399; }
+        .badge {
+            display: inline-block; padding: 0.2rem 0.6rem; border-radius: 9999px;
+            font-size: 0.75rem; font-weight: 700;
+        }
+        .badge-long { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .badge-none { background: rgba(156, 163, 175, 0.15); color: var(--text-muted); }
+        .badge-risk { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        .badge-clean { background: rgba(6, 182, 212, 0.15); color: #22d3ee; }
+        .badge-disabled { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+        .signal-metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; font-size: 0.85rem; margin-bottom: 0.75rem; }
+        .metric-box { background: rgba(11, 15, 25, 0.5); padding: 0.45rem 0.65rem; border-radius: 6px; }
+        .metric-box span { display: block; font-size: 0.72rem; color: var(--text-muted); }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+        th, td { padding: 0.75rem 0.65rem; text-align: right; border-bottom: 1px solid var(--border-color); }
+        th { color: var(--text-muted); font-weight: 600; font-size: 0.8rem; white-space: nowrap; }
+        tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+        .agents-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+        .agent-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 10px; padding: 1rem; display: flex; flex-direction: column; gap: 0.85rem;
+        }
+        .agent-top, .agent-bottom { display: flex; justify-content: space-between; align-items: center; }
+        .agent-name { font-weight: 700; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; }
+        .agent-status-label.enabled { color: var(--accent-green); font-size: 0.8rem; font-weight: 600; }
+        .agent-status-label.disabled { color: var(--accent-red); font-size: 0.8rem; font-weight: 600; }
+
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; inset: 0; background: #4b5563;
+            transition: .3s; border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+            background: white; transition: .3s; border-radius: 50%;
+        }
+        input:checked + .slider { background: var(--accent-green); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .report-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .report-pill {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            color: var(--accent-cyan); text-decoration: none; padding: 0.4rem 0.8rem;
+            border-radius: 8px; font-size: 0.82rem; font-family: 'JetBrains Mono', monospace;
+        }
+        .report-pill:hover { border-color: var(--accent-cyan); }
+
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7);
+            display: none; align-items: center; justify-content: center; z-index: 100; padding: 1rem;
+        }
+        .modal-content {
+            background: var(--bg-secondary); border: 1px solid var(--border-color);
+            border-radius: 14px; max-width: 680px; width: 100%; max-height: 82vh; overflow-y: auto; padding: 1.5rem;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .modal-close { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+        .func-item { background: var(--bg-card); border-radius: 8px; padding: 0.75rem; margin-bottom: 0.65rem; }
+        .func-sig { font-family: 'JetBrains Mono', monospace; color: var(--accent-cyan); font-size: 0.84rem; direction: ltr; text-align: left; margin-bottom: 0.35rem; }
+        .func-doc { font-size: 0.8rem; color: var(--text-muted); white-space: pre-wrap; }
+
+        .toast {
+            position: fixed; bottom: 2rem; left: 2rem; background: var(--bg-card);
+            color: var(--text-main); border: 1px solid var(--border-color);
+            padding: 0.75rem 1.25rem; border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.5);
+            display: none; z-index: 200;
+        }
+        .alert-box {
+            background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);
+            border-radius: 10px; padding: 0.9rem 1rem; margin-bottom: 1rem; font-size: 0.88rem;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-section">
+            <div class="logo-icon">📈</div>
+            <div class="logo-title">
+                <h1>Trading Assist</h1>
+                <p>پلتفرم یکپارچه تحلیل، اسکن سیگنال، ژورنال و بکتست سوئینگ</p>
+            </div>
+        </div>
+
+        <nav class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('scanner', this)">🎯 اسکنر و سیگنال‌ها</button>
+            <button class="tab-btn" onclick="switchTab('journal', this)">📒 ژورنال معاملات</button>
+            <button class="tab-btn" onclick="switchTab('backtest', this)">📊 بکتست استراتژی</button>
+            <button class="tab-btn" onclick="switchTab('settings', this)">⚙️ تنظیمات و ایجنت‌ها</button>
+        </nav>
+
+        <div class="status-badge">
+            <div class="status-dot"></div>
+            <span>سرور فعال (پورت ۵۰۰۰)</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Top KPI Summary -->
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-label">💰 سرمایه کل حساب</div>
+                <div class="kpi-value mono" id="kpi-capital">$0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">🛡️ ریسک هر معامله</div>
+                <div class="kpi-value mono" id="kpi-risk">0%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">🎯 سیگنال‌های LONG آخرین اسکن</div>
+                <div class="kpi-value mono" id="kpi-signals">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">🤖 ایجنت‌های فعال</div>
+                <div class="kpi-value mono" id="kpi-agents">-</div>
+            </div>
+        </div>
+
+        <!-- TAB 1: SCANNER & SIGNALS -->
+        <section id="tab-scanner" class="tab-panel active">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">🚀 اجرای اسکن چند-ایجنته بازار (معادل main.py scan)</div>
+                    <span id="scan-timestamp" style="font-size:0.8rem; color:var(--text-muted);"></span>
+                </div>
+                <div class="form-row" style="align-items: end;">
+                    <div class="form-group" style="grid-column: span 2; margin-bottom:0;">
+                        <label for="scan-symbols">نمادها (با فاصله یا ویرگول جدا کنید — پیش‌فرض از watchlist.json):</label>
+                        <input type="text" id="scan-symbols" class="form-control mono" placeholder="AAPL, MSFT, NVDA, SPY, GC=F">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0; display:flex; align-items:center; gap:0.5rem;">
+                        <input type="checkbox" id="scan-notify" style="width:18px; height:18px;">
+                        <label for="scan-notify" style="margin:0; cursor:pointer;">ارسال وب‌هوک تلگرام/دیسکورد</label>
+                    </div>
+                    <button class="btn btn-success" id="run-scan-btn" onclick="runScan()">🔍 اسکن بازار و دریافت سیگنال</button>
+                </div>
+            </div>
+
+            <!-- Highlighted LONG Setups -->
+            <div id="long-signals-section" style="display:none;">
+                <h3 style="margin-bottom:0.85rem; color:#34d399;">✅ سیگنال‌های معتبر خرید (LONG Setups)</h3>
+                <div class="signals-grid" id="long-signals-grid"></div>
+            </div>
+
+            <!-- Full Scan Results Table -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📋 جدول کامل وضعیت نمادها</div>
+                </div>
+                <div class="table-wrap" id="scan-table-container">
+                    <p style="color:var(--text-muted); font-size:0.9rem;">برای مشاهده سیگنال‌ها و تحلیل کامل، روی دکمه «اسکن بازار و دریافت سیگنال» کلیک کنید.</p>
+                </div>
+            </div>
+
+            <!-- Saved HTML/MD Reports -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📄 گزارش‌های ذخیره‌شده (پوشه reports)</div>
+                    <button class="btn-details" onclick="loadReports()">🔄 بروزرسانی</button>
+                </div>
+                <div class="report-pills" id="reports-container">
+                    <span style="color:var(--text-muted); font-size:0.85rem;">در حال بارگذاری...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: POSITION JOURNAL -->
+        <section id="tab-journal" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">➕ ثبت معامله جدید در ژورنال</div>
+                    <button class="btn btn-warning btn-sm" onclick="checkJournalAlerts()">🔔 بررسی هشدارهای زنده پوزیشن‌ها</button>
+                </div>
+                <div id="journal-alerts-box" style="display:none;"></div>
+                <form id="journal-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>نماد</label>
+                            <input type="text" id="j-symbol" class="form-control mono" required placeholder="AAPL">
+                        </div>
+                        <div class="form-group">
+                            <label>قیمت ورود ($)</label>
+                            <input type="number" step="0.0001" id="j-entry" class="form-control mono" required>
+                        </div>
+                        <div class="form-group">
+                            <label>حد ضرر ($)</label>
+                            <input type="number" step="0.0001" id="j-stop" class="form-control mono" required>
+                        </div>
+                        <div class="form-group">
+                            <label>حد سود ($)</label>
+                            <input type="number" step="0.0001" id="j-target" class="form-control mono" required>
+                        </div>
+                        <div class="form-group">
+                            <label>تعداد سهم / حجم</label>
+                            <input type="number" id="j-shares" class="form-control mono" required>
+                        </div>
+                        <div class="form-group">
+                            <label>یادداشت</label>
+                            <input type="text" id="j-notes" class="form-control" placeholder="مثلاً پولبک به حمایت">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">ثبت معامله در ژورنال</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📒 لیست معاملات باز و بسته‌شده</div>
+                    <button class="btn-details" onclick="loadJournal()">🔄 بروزرسانی</button>
+                </div>
+                <div class="table-wrap" id="journal-table-container"></div>
+            </div>
+        </section>
+
+        <!-- TAB 3: BACKTEST -->
+        <section id="tab-backtest" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📊 شبیه‌سازی و بکتست تاریخی (با مدل گپ شبانه)</div>
+                </div>
+                <div class="form-row" style="align-items: end;">
+                    <div class="form-group" style="grid-column: span 2; margin-bottom:0;">
+                        <label>نمادها برای بکتست</label>
+                        <input type="text" id="bt-symbols" class="form-control mono" value="AAPL, MSFT, NVDA">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>تعداد سال</label>
+                        <input type="number" id="bt-years" class="form-control mono" value="5" min="1" max="15">
+                    </div>
+                    <button class="btn btn-primary" id="run-bt-btn" onclick="runBacktest()">▶️ اجرای بکتست</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📈 نتایج آماری بکتست</div>
+                </div>
+                <div class="table-wrap" id="backtest-results-container">
+                    <p style="color:var(--text-muted); font-size:0.9rem;">نمادها و بازه زمانی را مشخص کرده و روی «اجرای بکتست» کلیک کنید.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: SETTINGS & AGENTS -->
+        <section id="tab-settings" class="tab-panel">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">⚙️ تنظیمات سرمایه و ریسک</div>
+                    </div>
+                    <form id="settings-form">
+                        <div class="form-group">
+                            <label for="capital-input">کل سرمایه حساب (USD):</label>
+                            <input type="number" id="capital-input" class="form-control mono" step="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="risk-input">درصد ریسک هر معامله (مثلاً 1 یا 2):</label>
+                            <input type="number" id="risk-input" class="form-control mono" step="1" min="1" max="100" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width:100%;">ذخیره تنظیمات</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">🤖 مدیریت ایجنت‌ها (Agents)</div>
+                        <button class="btn-details" onclick="loadAgents()">🔄 بروزرسانی</button>
+                    </div>
+                    <div class="agents-grid" id="agents-container">
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">در حال بارگذاری ایجنت‌ها...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal for Agent Details -->
+    <div class="modal-backdrop" id="agent-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="card-title" id="modal-agent-name">Agent Details</div>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modal-agent-body"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">پیام سیستم</div>
+
+    <script>
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3500);
+        }
+
+        function switchTab(tabName, btn) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            btn.classList.add('active');
+            if (tabName === 'journal') loadJournal();
+        }
+
+        function fmtPrice(val, sym = '') {
+            if (val === null || val === undefined || val === 0) return '-';
+            const prefix = sym.includes('=X') ? '' : '$';
+            return Math.abs(val) < 10 ? `${prefix}${Number(val).toFixed(4)}` : `${prefix}${Number(val).toFixed(2)}`;
+        }
+
+        async function loadSettings() {
+            try {
+                const res = await fetch('/api/settings');
+                if (res.ok) {
+                    const data = await res.json();
+                    const cap = data.capital ?? 100000;
+                    const risk = data.risk ?? 1;
+                    document.getElementById('capital-input').value = cap;
+                    document.getElementById('risk-input').value = risk;
+                    document.getElementById('kpi-capital').innerText = `$${Number(cap).toLocaleString()}`;
+                    document.getElementById('kpi-risk').innerText = `${risk}%`;
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        document.getElementById('settings-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const capital = parseFloat(document.getElementById('capital-input').value);
+            const risk = parseInt(document.getElementById('risk-input').value, 10);
+            const res = await fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ capital, risk })
+            });
+            if (res.ok) {
+                showToast('✅ تنظیمات با موفقیت ذخیره شد.');
+                loadSettings();
+            } else {
+                showToast('❌ خطا در ذخیره تنظیمات');
+            }
+        });
+
+        async function loadWatchlist() {
+            try {
+                const res = await fetch('/api/watchlist');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.symbols && data.symbols.length) {
+                        document.getElementById('scan-symbols').value = data.symbols.join(', ');
+                    }
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        async function runScan() {
+            const btn = document.getElementById('run-scan-btn');
+            const symbolsText = document.getElementById('scan-symbols').value;
+            const notify = document.getElementById('scan-notify').checked;
+            btn.disabled = true;
+            btn.innerText = '⏳ در حال تحلیل بازار...';
+            try {
+                const res = await fetch('/api/scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ symbols: symbolsText, notify })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Scan failed');
+                renderScanResults(data);
+                loadReports();
+                showToast(`✅ اسکن ${data.count} نماد تکمیل شد.`);
+            } catch (err) {
+                showToast('❌ خطا در اجرای اسکن');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = '🔍 اسکن بازار و دریافت سیگنال';
+            }
+        }
+
+        function prefillJournal(sym, entry, stop, target, shares) {
+            document.getElementById('j-symbol').value = sym;
+            document.getElementById('j-entry').value = entry;
+            document.getElementById('j-stop').value = stop;
+            document.getElementById('j-target').value = target;
+            document.getElementById('j-shares').value = shares || 1;
+            const journalBtn = document.querySelectorAll('.tab-btn')[1];
+            switchTab('journal', journalBtn);
+            showToast(`📝 اطلاعات ${sym} در فرم ژورنال قرار گرفت.`);
+        }
+
+        function renderScanResults(data) {
+            const results = data.results || [];
+            document.getElementById('scan-timestamp').innerText = `آخرین اسکن: ${data.scanned_at} | سرمایه: $${Number(data.equity).toLocaleString()} | ریسک: ${data.risk_pct}%`;
+
+            const longSetups = results.filter(r => r.entry_exit && r.entry_exit.setup === 'LONG');
+            document.getElementById('kpi-signals').innerText = `${longSetups.length} / ${results.length}`;
+
+            const longSec = document.getElementById('long-signals-section');
+            const longGrid = document.getElementById('long-signals-grid');
+            if (longSetups.length > 0) {
+                longSec.style.display = 'block';
+                longGrid.innerHTML = longSetups.map(r => {
+                    const ee = r.entry_exit || {};
+                    const ps = r.position_size || {};
+                    const ez = ee.entry_zone ? `${fmtPrice(ee.entry_zone[0], r.symbol)} - ${fmtPrice(ee.entry_zone[1], r.symbol)}` : '-';
+                    return `
+                    <div class="signal-card">
+                        <div class="signal-top">
+                            <span class="signal-sym mono">${r.symbol}</span>
+                            <span class="badge badge-long">LONG • R:R ${ee.risk_reward_ratio || '-'}</span>
+                        </div>
+                        <div class="signal-metrics">
+                            <div class="metric-box"><span>قیمت فعلی</span><strong class="mono">${fmtPrice(r.current_price, r.symbol)}</strong></div>
+                            <div class="metric-box"><span>محدوده ورود</span><strong class="mono">${ez}</strong></div>
+                            <div class="metric-box"><span>حد ضرر (SL)</span><strong class="mono" style="color:#f87171;">${fmtPrice(ee.stop_loss, r.symbol)}</strong></div>
+                            <div class="metric-box"><span>حد سود (TP)</span><strong class="mono" style="color:#34d399;">${fmtPrice(ee.take_profit_1, r.symbol)}</strong></div>
+                            <div class="metric-box"><span>تعداد سهم / حجم</span><strong class="mono">${ps.shares || 0}</strong></div>
+                            <div class="metric-box"><span>ریسک دلاری</span><strong class="mono">$${Number(ps.risk_dollars || 0).toLocaleString()}</strong></div>
+                        </div>
+                        <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:0.75rem;">${ee.rationale_fa || ''}</p>
+                        <button class="btn btn-primary btn-sm" style="width:100%;" onclick="prefillJournal('${r.symbol}', ${r.current_price}, ${ee.stop_loss}, ${ee.take_profit_1}, ${ps.shares || 0})">
+                            📝 ثبت این سیگنال در ژورنال
+                        </button>
+                    </div>`;
+                }).join('');
+            } else {
+                longSec.style.display = 'none';
+            }
+
+            const container = document.getElementById('scan-table-container');
+            if (results.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted);">نتیجه‌ای یافت نشد.</p>';
+                return;
+            }
+            container.innerHTML = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>نماد</th>
+                        <th>قیمت فعلی</th>
+                        <th>روند (هفتگی / روزانه)</th>
+                        <th>وضعیت ستاپ</th>
+                        <th>محدوده ورود</th>
+                        <th>حد ضرر</th>
+                        <th>هدف</th>
+                        <th>R:R</th>
+                        <th>حجم</th>
+                        <th>ریسک خبری</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${results.map(r => {
+                        const tr = r.trend || {};
+                        const ee = r.entry_exit || {};
+                        const ps = r.position_size || {};
+                        const rk = r.risk || {};
+                        const setup = ee.setup || 'no_setup';
+                        const badgeCls = setup === 'LONG' ? 'badge-long' : (setup === 'DISABLED' ? 'badge-disabled' : 'badge-none');
+                        const ez = ee.entry_zone ? `${fmtPrice(ee.entry_zone[0], r.symbol)} - ${fmtPrice(ee.entry_zone[1], r.symbol)}` : '-';
+                        const riskBadge = rk.risk_level === 'DISABLED'
+                            ? '<span class="badge badge-disabled">غیرفعال</span>'
+                            : (rk.event_risk ? '<span class="badge badge-risk">پرریسک</span>' : '<span class="badge badge-clean">پاک</span>');
+                        return `
+                        <tr>
+                            <td class="mono" style="font-weight:700;">${r.symbol}</td>
+                            <td class="mono">${fmtPrice(r.current_price, r.symbol)}</td>
+                            <td class="mono">${tr.weekly_trend || '-'} / ${tr.daily_trend || '-'} (${tr.confidence ?? 0}%)</td>
+                            <td><span class="badge ${badgeCls}">${setup}</span></td>
+                            <td class="mono">${ez}</td>
+                            <td class="mono">${fmtPrice(ee.stop_loss, r.symbol)}</td>
+                            <td class="mono">${fmtPrice(ee.take_profit_1, r.symbol)}</td>
+                            <td class="mono">${ee.risk_reward_ratio ? ee.risk_reward_ratio.toFixed(2) : '-'}</td>
+                            <td class="mono">${ps.shares || '-'}</td>
+                            <td>${riskBadge}</td>
+                        </tr>`;
+                    }).join('')}
+                </tbody>
+            </table>`;
+        }
+
+        async function loadReports() {
+            const container = document.getElementById('reports-container');
+            try {
+                const res = await fetch('/api/reports');
+                const files = await res.json();
+                if (!files.length) {
+                    container.innerHTML = '<span style="color:var(--text-muted); font-size:0.85rem;">هنوز گزارشی ذخیره نشده است.</span>';
+                    return;
+                }
+                container.innerHTML = files.slice(0, 12).map(f =>
+                    `<a class="report-pill" href="/api/reports/${encodeURIComponent(f)}" target="_blank">📄 ${f}</a>`
+                ).join('');
+            } catch (err) {
+                container.innerHTML = '<span style="color:var(--accent-red);">خطا در دریافت گزارش‌ها</span>';
+            }
+        }
+
+        async function loadJournal() {
+            const container = document.getElementById('journal-table-container');
+            try {
+                const res = await fetch('/api/journal?status=ALL');
+                const positions = await res.json();
+                if (!positions.length) {
+                    container.innerHTML = '<p style="color:var(--text-muted);">هیچ معامله‌ای در ژورنال ثبت نشده است.</p>';
+                    return;
+                }
+                container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>شناسه</th>
+                            <th>نماد</th>
+                            <th>تاریخ</th>
+                            <th>ورود</th>
+                            <th>حد ضرر</th>
+                            <th>هدف</th>
+                            <th>تعداد</th>
+                            <th>وضعیت</th>
+                            <th>سود/زیان</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${positions.slice().reverse().map(p => `
+                        <tr>
+                            <td class="mono" style="font-size:0.78rem;">${p.trade_id}</td>
+                            <td class="mono" style="font-weight:700;">${p.symbol}</td>
+                            <td class="mono">${p.entry_date}</td>
+                            <td class="mono">${p.entry_price}</td>
+                            <td class="mono">${p.stop_loss}</td>
+                            <td class="mono">${p.take_profit}</td>
+                            <td class="mono">${p.shares}</td>
+                            <td><span class="badge ${p.status === 'OPEN' ? 'badge-long' : 'badge-none'}">${p.status}</span></td>
+                            <td class="mono" style="color:${(p.realized_pnl || 0) >= 0 ? '#34d399' : '#f87171'};">
+                                ${p.realized_pnl !== null && p.realized_pnl !== undefined ? `$${p.realized_pnl}` : '-'}
+                            </td>
+                            <td>
+                                ${p.status === 'OPEN' ? `<button class="btn btn-danger btn-sm" onclick="closeTrade('${p.trade_id}')">بستن معامله</button>` : (p.exit_reason || '-')}
+                            </td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>`;
+            } catch (err) {
+                container.innerHTML = '<p style="color:var(--accent-red);">خطا در بارگذاری ژورنال</p>';
+            }
+        }
+
+        document.getElementById('journal-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                symbol: document.getElementById('j-symbol').value,
+                entry_price: document.getElementById('j-entry').value,
+                stop_loss: document.getElementById('j-stop').value,
+                take_profit: document.getElementById('j-target').value,
+                shares: document.getElementById('j-shares').value,
+                notes: document.getElementById('j-notes').value
+            };
+            const res = await fetch('/api/journal', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                showToast('✅ معامله در ژورنال ثبت شد.');
+                e.target.reset();
+                loadJournal();
+            } else {
+                showToast('❌ خطا در ثبت معامله');
+            }
+        });
+
+        async function closeTrade(tradeId) {
+            const exitPrice = prompt('قیمت خروج معامله را وارد کنید:');
+            if (!exitPrice) return;
+            const res = await fetch(`/api/journal/${encodeURIComponent(tradeId)}/close`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ exit_price: parseFloat(exitPrice) })
+            });
+            if (res.ok) {
+                showToast('✅ معامله بسته شد.');
+                loadJournal();
+            } else {
+                showToast('❌ خطا در بستن معامله');
+            }
+        }
+
+        async function checkJournalAlerts() {
+            const box = document.getElementById('journal-alerts-box');
+            box.style.display = 'block';
+            box.innerHTML = '<div class="alert-box">⏳ در حال بررسی قیمت‌های لحظه‌ای...</div>';
+            try {
+                const res = await fetch('/api/journal/check');
+                const alerts = await res.json();
+                if (!alerts.length) {
+                    box.innerHTML = '<div class="alert-box" style="border-color:rgba(16,185,129,0.4); background:rgba(16,185,129,0.1);">✅ تمام پوزیشن‌های باز در محدوده نرمال هستند و هشداری وجود ندارد.</div>';
+                } else {
+                    box.innerHTML = alerts.map(a => `<div class="alert-box">⚠️ <strong>${a.symbol}</strong> [${a.alert_type}]: ${a.action_msg} (روز نگهداری: ${a.holding_days})</div>`).join('');
+                }
+            } catch (err) {
+                box.innerHTML = '<div class="alert-box">❌ خطا در بررسی هشدارها</div>';
+            }
+        }
+
+        async function runBacktest() {
+            const btn = document.getElementById('run-bt-btn');
+            const container = document.getElementById('backtest-results-container');
+            const symbols = document.getElementById('bt-symbols').value;
+            const years = parseInt(document.getElementById('bt-years').value, 10) || 5;
+            btn.disabled = true;
+            btn.innerText = '⏳ در حال شبیه‌سازی...';
+            container.innerHTML = '<p style="color:var(--text-muted);">در حال اجرای بکتست چندساله...</p>';
+            try {
+                const res = await fetch('/api/backtest', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ symbols, years })
+                });
+                const results = await res.json();
+                container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>نماد</th>
+                            <th>تعداد معامله</th>
+                            <th>نرخ برد</th>
+                            <th>میانگین R:R</th>
+                            <th>Profit Factor</th>
+                            <th>Max Drawdown</th>
+                            <th>بازده کل</th>
+                            <th>اعتبار آماری (N≥60)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${results.map(r => r.error ? `
+                        <tr><td class="mono">${r.symbol || '-'}</td><td colspan="7" style="color:var(--accent-red);">${r.error}</td></tr>
+                        ` : `
+                        <tr>
+                            <td class="mono" style="font-weight:700;">${r.symbol}</td>
+                            <td class="mono">${r.total_trades}</td>
+                            <td class="mono">${r.win_rate_pct}%</td>
+                            <td class="mono">${r.realized_avg_rr}</td>
+                            <td class="mono">${r.profit_factor}</td>
+                            <td class="mono" style="color:#f87171;">${r.max_drawdown_pct}%</td>
+                            <td class="mono" style="color:${r.total_return_pct >= 0 ? '#34d399' : '#f87171'};">${r.total_return_pct}%</td>
+                            <td>${r.is_statistically_significant ? '<span class="badge badge-long">معتبر</span>' : '<span class="badge badge-disabled">کمتر از ۶۰</span>'}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>`;
+                showToast('✅ بکتست تکمیل شد.');
+            } catch (err) {
+                container.innerHTML = '<p style="color:var(--accent-red);">خطا در اجرای بکتست</p>';
+            } finally {
+                btn.disabled = false;
+                btn.innerText = '▶️ اجرای بکتست';
+            }
+        }
+
+        async function loadAgents() {
+            const container = document.getElementById('agents-container');
+            try {
+                const res = await fetch('/api/agents');
+                const agents = await res.json();
+                const enabledCount = agents.filter(a => a.enabled).length;
+                document.getElementById('kpi-agents').innerText = `${enabledCount} / ${agents.length}`;
+                container.innerHTML = agents.map(agent => `
+                    <div class="agent-card">
+                        <div class="agent-top">
+                            <div class="agent-name">${agent.name}</div>
+                            <label class="switch">
+                                <input type="checkbox" ${agent.enabled ? 'checked' : ''} onchange="toggleAgent('${agent.name}')">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="agent-bottom">
+                            <span class="agent-status-label ${agent.enabled ? 'enabled' : 'disabled'}">
+                                ${agent.enabled ? 'فعال' : 'غیرفعال'}
+                            </span>
+                            <button class="btn-details" onclick="showAgentDetails('${agent.name}')">🔍 جزییات</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                container.innerHTML = '<p style="color: var(--accent-red);">خطا در دریافت لیست ایجنت‌ها.</p>';
+            }
+        }
+
+        async function toggleAgent(name) {
+            const res = await fetch(`/api/agents/${name}/toggle`, { method: 'POST' });
+            if (res.ok) {
+                showToast(`وضعیت ${name} تغییر یافت.`);
+                loadAgents();
+            }
+        }
+
+        async function showAgentDetails(name) {
+            const modal = document.getElementById('agent-modal');
+            const title = document.getElementById('modal-agent-name');
+            const body = document.getElementById('modal-agent-body');
+            title.innerText = `📄 ${name}`;
+            body.innerHTML = '<p style="color: var(--text-muted);">در حال دریافت اطلاعات...</p>';
+            modal.style.display = 'flex';
+            try {
+                const res = await fetch(`/api/agents/${name}/details`);
+                const data = await res.json();
+                let html = `<div style="font-size: 0.8rem; color: var(--text-muted); direction: ltr; margin-bottom: 0.75rem;">📁 ${data.path}</div>`;
+                if (data.functions && data.functions.length) {
+                    html += data.functions.map(f => `
+                        <div class="func-item">
+                            <div class="func-sig">${f.signature}</div>
+                            <div class="func-doc">${f.doc || 'بدون توضیحات docstring'}</div>
+                        </div>
+                    `).join('');
+                } else {
+                    html += '<p style="color: var(--text-muted); font-size: 0.85rem;">تابعی یافت نشد.</p>';
+                }
+                body.innerHTML = html;
+            } catch (err) {
+                body.innerHTML = '<p style="color: var(--accent-red);">خطا در دریافت جزییات.</p>';
+            }
+        }
+
+        function closeModal() { document.getElementById('agent-modal').style.display = 'none'; }
+        window.onclick = (e) => { if (e.target === document.getElementById('agent-modal')) closeModal(); };
+
+        // Initial Load
+        loadSettings();
+        loadAgents();
+        loadWatchlist();
+        loadReports();
+    </script>
+</body>
+</html>
